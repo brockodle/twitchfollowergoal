@@ -12,7 +12,7 @@ async function simulateNewFollow() {
         if (response.data.success) {
             console.log('✅ New follow recorded!');
             console.log(`📊 Current followers: ${response.data.follower_count}`);
-            console.log(`🎯 Progress toward 200: ${Math.round(response.data.percentage)}%`);
+            console.log(`Progress toward ${response.data.target}: ${Math.round(response.data.percentage)}%`);
             console.log('');
             console.log('🚀 Your follower goal widget has been updated!');
         } else {

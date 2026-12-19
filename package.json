@@ -1,11 +1,12 @@
 {
   "name": "follower-goal-panel",
   "version": "1.0.0",
-  "description": "Streamlabs Follower Goal Panel",
+  "description": "Twitch Follower Goal Panel",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "dev": "node server.js"
+    "dev": "node server.js",
+    "goal": "node goal.js"
   },
   "dependencies": {
     "axios": "^1.6.0",

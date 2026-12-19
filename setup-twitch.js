@@ -8,7 +8,7 @@ async function testTwitchConnection() {
     const TWITCH_CLIENT_SECRET = process.env.TWITCH_CLIENT_SECRET;
     const TWITCH_USERNAME = process.env.TWITCH_USERNAME || 'alpha_bit';
     
-    console.log('🎯 Testing Twitch API Connection...\n');
+    console.log('Testing Twitch API Connection...\n');
     
     // Check if credentials are set
     if (!TWITCH_CLIENT_ID || !TWITCH_CLIENT_SECRET || TWITCH_CLIENT_ID === 'your_twitch_client_id') {
@@ -60,9 +60,9 @@ async function testTwitchConnection() {
         let followerCount = 0;
         
         try {
-            // Try the standard follows endpoint
-            const followersResponse = await axios.get('https://api.twitch.tv/helix/users/follows', {
-                params: { to_id: user.id },
+            // Try the current channel followers endpoint
+            const followersResponse = await axios.get('https://api.twitch.tv/helix/channels/followers', {
+                params: { broadcaster_id: user.id, first: 1 },
                 headers: {
                     'Client-ID': TWITCH_CLIENT_ID,
                     'Authorization': `Bearer ${token}`
@@ -70,7 +70,7 @@ async function testTwitchConnection() {
             });
             
             followerCount = followersResponse.data.total;
-            console.log(`✅ Got follower count via /users/follows: ${followerCount}`);
+            console.log(`✅ Got follower count via /channels/followers: ${followerCount}`);
             
         } catch (followsError) {
             console.log('⚠️  /users/follows endpoint failed, trying alternative...');
@@ -103,7 +103,7 @@ async function testTwitchConnection() {
         
         console.log(`\n🎉 SUCCESS!`);
         console.log(`📈 Current followers: ${followerCount}`);
-        console.log(`🎯 Goal: ${target} followers`);
+        console.log(`Goal: ${target} followers`);
         console.log(`📊 Progress: ${percentage}%`);
         console.log(`\n🚀 Your follower goal widget is ready!`);
         

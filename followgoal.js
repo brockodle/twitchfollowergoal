@@ -1,91 +1,3 @@
-// Check authentication status and handle Streamlabs API
-let isAuthenticated = false;
-
-// Check if user is authenticated
-async function checkAuthStatus() {
-    try {
-        const timestamp = Date.now();
-        const response = await fetch(`/api/auth-status?t=${timestamp}`, {
-            cache: 'no-cache',
-            headers: {
-                'Cache-Control': 'no-cache',
-                'Pragma': 'no-cache'
-            }
-        });
-        if (response.ok) {
-            const data = await response.json();
-            isAuthenticated = data.authenticated;
-            
-            if (!isAuthenticated) {
-                // Show a small auth button instead of replacing the entire display
-                showSmallAuthButton();
-            } else {
-                loadGoalData();
-            }
-        } else {
-            console.error('Auth status check failed:', response.status);
-            // Keep the goal display, just add a small auth button
-            showSmallAuthButton();
-        }
-    } catch (error) {
-        console.error('Error checking auth status:', error);
-        // Keep the goal display, just add a small auth button
-        showSmallAuthButton();
-    }
-}
-
-// Show small authentication button (doesn't replace the goal display)
-function showSmallAuthButton() {
-    // Only add the button if it doesn't already exist
-    if ($('#small-auth-button').length === 0) {
-        const smallAuthButton = $(`
-            <div id="small-auth-container" style="position: absolute; top: 5px; right: 5px; z-index: 300;">
-                <button id="small-auth-button" style="padding: 5px 10px; font-size: 10px; background: #2c86e1; color: white; border: none; border-radius: 3px; cursor: pointer;">
-                    Connect
-                </button>
-            </div>
-        `);
-        
-        $('#wrap').append(smallAuthButton);
-        
-        $('#small-auth-button').click(() => {
-            try {
-                window.open('/auth/streamlabs', 'auth', 'width=600,height=600');
-            } catch (error) {
-                console.error('Error opening auth window:', error);
-                alert('Error: Make sure the server is running on port 3000');
-            }
-        });
-    }
-}
-
-// Show full authentication button (replaces the goal display)
-function showAuthButton() {
-    const authButton = $(`
-        <div id="auth-container" style="text-align: center; padding: 20px;">
-            <h3>Streamlabs Authentication Required</h3>
-            <p>Click the button below to authenticate with Streamlabs</p>
-            <button id="auth-button" style="padding: 10px 20px; font-size: 16px; background: #2c86e1; color: white; border: none; border-radius: 5px; cursor: pointer;">
-                Authenticate with Streamlabs
-            </button>
-            <p style="font-size: 12px; color: #666; margin-top: 10px;">
-                Make sure the server is running on port 3000
-            </p>
-        </div>
-    `);
-    
-    $('#title').html(authButton);
-    
-    $('#auth-button').click(() => {
-        try {
-            window.open('/auth/streamlabs', 'auth', 'width=600,height=600');
-        } catch (error) {
-            console.error('Error opening auth window:', error);
-            alert('Error: Make sure the server is running on port 3000');
-        }
-    });
-}
-
 // Load Twitch follower data
 async function loadTwitchData() {
     try {
@@ -123,8 +35,8 @@ function updateTwitchDisplay(data) {
     
     // Update the title with fun emojis
     const remaining = target - current;
-    const emoji = remaining <= 10 ? '🔥' : remaining <= 25 ? '⚡' : '🎯';
-    $('#title').html(`<strong>${emoji} Follower Goal</strong><br/><strong style="color:#ffd93d;">${remaining}</strong> follows to go!`);
+    const emoji = remaining <= 10 ? '🔥 ' : remaining <= 25 ? '⚡ ' : '';
+    $('#title').html(`<strong>${emoji}Follower Goal</strong><br/><strong style="color:#ffd93d;">${remaining}</strong> follows to go!`);
     $('#goal-current').text(current);
     $('#goal-total').text(target);
     
@@ -138,14 +50,12 @@ function updateTwitchDisplay(data) {
     }
 }
 
-// Legacy function for Streamlabs (keeping for compatibility)
+// Load goal data
 async function loadGoalData() {
-    // Try Twitch first, fallback to Streamlabs
     try {
         await loadTwitchData();
     } catch (error) {
-        console.log('Twitch data failed, trying Streamlabs...');
-        // Fallback to original Streamlabs logic if needed
+        console.log('Twitch data failed');
         showNoGoalMessage();
     }
 }
@@ -160,8 +70,8 @@ function updateGoalDisplay(goal) {
     
     // Update the title with fun emojis
     const remaining = target - current;
-    const emoji = remaining <= 10 ? '🔥' : remaining <= 25 ? '⚡' : '🎯';
-    $('#title').html(`<strong>${emoji} ${goal.title}</strong><br/><strong style="color:#ffd93d;">${remaining}</strong> follows to go!`);
+    const emoji = remaining <= 10 ? '🔥 ' : remaining <= 25 ? '⚡ ' : '';
+    $('#title').html(`<strong>${emoji}${goal.title}</strong><br/><strong style="color:#ffd93d;">${remaining}</strong> follows to go!`);
     $('#goal-current').text(current);
     $('#goal-total').text(target);
     
@@ -172,7 +82,7 @@ function updateGoalDisplay(goal) {
 
 // Show message when no goal is set
 function showNoGoalMessage() {
-    $('#title').html('<strong>🎯 No Follower Goal Set</strong><br/>Set up a follower goal in your Streamlabs dashboard');
+    $('#title').html('<strong>No Follower Goal Set</strong><br/>Set a follower goal with the goal script');
     updateProgressBar(0, 100);
 }
 
@@ -181,24 +91,12 @@ function showErrorMessage(message) {
     $('#title').html(`<strong>Error</strong><br/>${message}`);
 }
 
-// Listen for authentication success from popup window
-window.addEventListener('message', (event) => {
-    if (event.data.type === 'AUTH_SUCCESS') {
-        isAuthenticated = true;
-        // Remove the small auth button
-        $('#small-auth-container').remove();
-        loadGoalData();
-    }
-});
-
 // Initialize when page loads - only on the main page, not OAuth pages
 $(document).ready(() => {
     // Only run on the main page, not on OAuth redirect pages
     if (window.location.pathname === '/' || window.location.pathname === '/index.html') {
         // Initialize the visual elements first
         initializeGoalDisplay();
-        // Then check authentication
-        checkAuthStatus();
     }
 });
 
@@ -207,7 +105,7 @@ function initializeGoalDisplay() {
     // Set up the basic follower goal display with 200 follower goal
     $('#currpercent').text('0%');
     updateProgressBar(0, 200);
-    $('#title').html('<strong>🎯 Loading...</strong><br/><strong style="color:#ffd93d;">Fetching your followers!</strong>');
+    $('#title').html('<strong>Loading...</strong><br/><strong style="color:#ffd93d;">Fetching your followers!</strong>');
     $('#goal-current').text('0');
     $('#goal-total').text('200');
     $('#goal-end-date').text('');
